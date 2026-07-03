@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#FF8C42">
+<meta name="description" content="1日30分×30日で日常英会話の基礎を身につけるゲーム形式の学習PWA「EigoQuest」">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="EigoQuest">
+<title>EigoQuest - 30日間英会話チャレンジ</title>
+<link rel="manifest" href="./manifest.json">
+<link rel="stylesheet" href="./css/style.css">
+</head>
+<body>
+<div id="app">
+
+  <!-- ============================== ホーム画面 ============================== -->
+  <main id="screen-home" class="screen active">
+    <div class="home-header">
+      <div class="app-title">⚔️ EigoQuest</div>
+      <div class="streak-badge"><span class="flame">🔥</span><span id="home-streak-num">0</span><span>日</span></div>
+    </div>
+
+    <div class="level-card">
+      <div class="level-row">
+        <span class="level-num" id="home-level-num">Lv.1</span>
+        <span class="level-title" id="home-level-title">見習い旅人</span>
+      </div>
+      <div class="xp-bar-track"><div class="xp-bar-fill" id="home-xp-fill" style="width:0%"></div></div>
+      <div class="xp-caption" id="home-xp-caption">0 / 100 XP</div>
+    </div>
+
+    <div class="cta-lesson">
+      <button class="btn btn-primary btn-block btn-lg" id="cta-lesson-btn">
+        <span class="cta-day" id="cta-day-label">Day 1</span>
+        <span class="cta-main" id="cta-main-label">今日のレッスンを始める ▶</span>
+      </button>
+    </div>
+
+    <div class="section-title">📅 30日間チャレンジマップ</div>
+    <div class="calendar-grid" id="calendar-grid"></div>
+
+    <div class="stats-row">
+      <div class="stat-box">
+        <div class="stat-num" id="stat-total-correct">0</div>
+        <div class="stat-label">累計正解数</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-num" id="stat-accuracy">0%</div>
+        <div class="stat-label">正答率</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-num" id="stat-badges">0/0</div>
+        <div class="stat-label">バッジ</div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ============================== レッスン画面 ============================== -->
+  <main id="screen-lesson" class="screen">
+    <div id="lesson-top-bar">
+      <button class="lesson-back" id="lesson-exit-btn" aria-label="レッスンを中断してホームに戻る">✕</button>
+      <div class="lesson-progress-dots" id="lesson-progress-dots"></div>
+      <div class="combo-display" id="combo-display"></div>
+    </div>
+    <div id="game-container"></div>
+  </main>
+
+  <!-- ============================== ゲーム結果(ミニ)画面 ============================== -->
+  <main id="screen-game-result" class="screen">
+    <div class="result-icon" id="game-result-icon">🎯</div>
+    <div class="result-title" id="game-result-title">クリア！</div>
+    <div class="result-stats">
+      <div class="result-stat">
+        <div class="num" id="game-result-correct">0/0</div>
+        <div class="label">正解数</div>
+      </div>
+      <div class="result-stat">
+        <div class="num" id="game-result-xp">+0</div>
+        <div class="label">獲得XP</div>
+      </div>
+    </div>
+    <button class="btn btn-primary btn-lg btn-block" id="game-result-next-btn">次のゲームへ →</button>
+  </main>
+
+  <!-- ============================== 1日完了 祝福画面 ============================== -->
+  <main id="screen-day-complete" class="screen">
+    <div class="confetti-wrap" id="confetti-wrap"></div>
+    <div class="result-icon">🏆</div>
+    <div class="celebrate-title" id="celebrate-title">Day 1 クリア！</div>
+    <div class="celebrate-sub" id="celebrate-sub"></div>
+    <div class="celebrate-xp" id="celebrate-xp">+0 XP</div>
+
+    <div id="new-badges-heading" class="section-title hidden">🎖 新しいバッジを獲得！</div>
+    <div class="new-badges-row" id="new-badges-row"></div>
+
+    <button class="btn btn-green btn-lg btn-block" id="day-complete-home-btn">ホームに戻る 🏠</button>
+  </main>
+
+  <!-- ============================== バッジ一覧画面 ============================== -->
+  <main id="screen-badges" class="screen">
+    <div class="section-title">🏅 バッジコレクション</div>
+    <div class="badges-grid" id="badges-grid"></div>
+  </main>
+
+  <!-- ============================== 設定画面 ============================== -->
+  <main id="screen-settings" class="screen">
+    <div class="section-title">⚙️ 設定</div>
+
+    <div class="settings-section">
+      <div class="settings-row">
+        <div class="row-label"><span>読み上げ速度</span></div>
+        <div class="rate-options">
+          <button class="rate-option-btn" data-rate="0.7">ゆっくり</button>
+          <button class="rate-option-btn" data-rate="0.85">ふつう</button>
+          <button class="rate-option-btn" data-rate="1.0">はやい</button>
+        </div>
+      </div>
+
+      <div class="settings-row">
+        <div class="row-label">
+          <span id="recognition-row-label">音声認識を使う</span>
+          <div class="toggle-switch" id="recognition-toggle"></div>
+        </div>
+        <div class="settings-note hidden" id="recognition-unavailable-note">
+          お使いのブラウザは音声認識に対応していません。スピーキング問題は「自己採点モード」(模範解答を見て自己申告)で進みます。
+        </div>
+      </div>
+    </div>
+
+    <div class="section-title">🗑 データ管理</div>
+    <div class="settings-row danger-zone">
+      <div class="row-label"><span>すべてのデータをリセット</span></div>
+      <p class="settings-note mb-8">XP・レベル・ストリーク・バッジ・学習履歴がすべて消去されます。この操作は取り消せません。</p>
+      <button class="btn btn-secondary btn-block" id="reset-data-btn">データをリセットする</button>
+    </div>
+
+    <div class="settings-row">
+      <p class="settings-note">EigoQuest — 30日間英会話チャレンジ<br>すべてのデータは端末内(localStorage)にのみ保存され、外部には送信されません。</p>
+    </div>
+  </main>
+
+  <!-- ============================== 下部ナビ ============================== -->
+  <nav id="bottom-nav">
+    <button data-screen="home" class="active"><span class="nav-emoji">🏠</span><span>ホーム</span></button>
+    <button data-screen="badges"><span class="nav-emoji">🏅</span><span>バッジ</span></button>
+    <button data-screen="settings"><span class="nav-emoji">⚙️</span><span>設定</span></button>
+  </nav>
+
+  <div id="toast"></div>
+</div>
+
+<!-- ============================== データ ============================== -->
+<script src="./data/curriculum_week1.js"></script>
+<script src="./data/curriculum_week2.js"></script>
+<script src="./data/curriculum_week3.js"></script>
+<script src="./data/curriculum_week4.js"></script>
+<script src="./data/curriculum.js"></script>
+<script src="./data/badges.js"></script>
+
+<!-- ============================== アプリ本体 ============================== -->
+<script src="./js/audio.js"></script>
+<script src="./js/gamification.js"></script>
+<script src="./js/games/vocab.js"></script>
+<script src="./js/games/listening.js"></script>
+<script src="./js/games/speaking.js"></script>
+<script src="./js/games/dialogue.js"></script>
+<script src="./js/app.js"></script>
+</body>
+</html>
